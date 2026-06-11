@@ -1,95 +1,97 @@
-/* ===== Demo 1: 对比模式 — Card Hover ===== */
-.has-compare {
-  display: grid;
-  gap: 20px;
-  grid-template-columns: 1fr 1fr;
-  width: 100%;
-}
-
-.card-plain,
-.card-has {
-  background: #fff;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 1.5rem;
-  transition: all 0.25s ease;
+/* ===== Demo 1: 父选择器 — Card ===== */
+.card-container {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 16px;
 }
 
-.card-badge {
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: #f1f5f9;
-  color: #64748b;
-  align-self: flex-start;
+.cd-card {
+  display: flex;
+  flex-direction: row;
+  border-radius: 10px;
+  max-width: 280px;
+  background: #f5f5f5;
+  overflow: hidden;
+  transition: all 0.25s ease;
 }
 
-.card-badge--has {
-  background: #dbeafe;
-  color: #2563eb;
+.cd-card img {
+  display: block;
+  width: 120px;
+  min-width: 120px;
+  aspect-ratio: 1;
+  object-fit: cover;
 }
 
-.card-plain h3,
-.card-has h3 {
-  margin: 4px 0 0;
-  font-size: 1rem;
-  color: #1e293b;
-}
-
-.card-plain p,
-.card-has p {
-  margin: 0;
-  font-size: 0.85rem;
-  color: #64748b;
-  line-height: 1.5;
-}
-
-.demo-btn {
-  margin-top: auto;
-  align-self: flex-start;
-  padding: 8px 20px;
-  border: none;
-  border-radius: 8px;
-  background: #e2e8f0;
-  color: #475569;
+.cd-card figcaption {
+  padding: 12px;
   font-size: 0.85rem;
   font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
+  color: #334155;
+  line-height: 1.4;
 }
 
-/* 右侧卡片 — 使用 :has() 的核心规则 */
-.card-has:has(.demo-btn:hover) {
-  border-color: #3b82f6;
-  background: #f8faff;
-  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.25);
-  transform: translateY(-2px);
+/* :has() 核心：检测卡片是否包含 figcaption */
+.cd-card:has(figcaption) {
+  flex-direction: column;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
-.card-has:has(.demo-btn:hover) .demo-btn {
-  background: #3b82f6;
-  color: #fff;
-}
-
-/* 左侧卡片 — 没有 :has()，hover 按钮无反应 */
-.card-plain .demo-btn:hover {
-  background: #cbd5e1;
+.cd-card:has(figcaption) img {
+  width: 100%;
+  min-width: unset;
+  aspect-ratio: 16 / 9;
 }
 /* ===== Demo 1 end ===== */
 
-/* ===== Demo 2: 表单验证 ===== */
-.has-form {
+/* ===== Demo 2: 前序兄弟 ===== */
+.sibling-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.sibling-list li {
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  transition: all 0.25s ease;
+  font-size: 0.9rem;
+  color: #334155;
+  cursor: default;
+}
+
+/* 核心：hover 某一项时，它前面的项变淡 */
+.sibling-list li:has(~ li:hover) {
+  opacity: 0.4;
+  background: #f1f5f9;
+}
+
+/* 被 hover 的项高亮 */
+.sibling-list li:hover {
+  background: #dbeafe;
+  border-color: #3b82f6;
+  color: #1e40af;
+  transform: translateX(4px);
+}
+/* ===== Demo 2 end ===== */
+
+/* ===== Demo 3: 表单验证 ===== */
+.demo-form {
   max-width: 400px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .form-field {
@@ -98,9 +100,8 @@
   gap: 4px;
   padding: 12px;
   border: 2px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 8px;
   transition: all 0.25s ease;
-  position: relative;
 }
 
 .form-field label {
@@ -125,7 +126,14 @@
   font-size: 0.8rem;
 }
 
-/* Step 2: 聚焦时高亮整行 */
+.field-error {
+  font-size: 0.75rem;
+  color: #dc2626;
+  display: none;
+  margin-top: 2px;
+}
+
+/* 聚焦高亮 */
 .form-field:has(input:focus) {
   border-color: #3b82f6;
   background: #f8faff;
@@ -135,7 +143,7 @@
   color: #2563eb;
 }
 
-/* Step 3: 输入无效时 — 红框 + 红标签 */
+/* 无效输入 */
 .form-field:has(input:invalid:not(:placeholder-shown)) {
   border-color: #ef4444;
   background: #fef2f2;
@@ -145,19 +153,11 @@
   color: #dc2626;
 }
 
-/* 错误提示 — 默认隐藏，有错误时显示 */
-.field-error {
-  font-size: 0.75rem;
-  color: #dc2626;
-  display: none;
-  margin-top: 2px;
-}
-
 .form-field:has(input:invalid:not(:placeholder-shown)) .field-error {
   display: block;
 }
 
-/* 输入有效时 — 绿框 */
+/* 有效输入 */
 .form-field:has(input:valid:not(:placeholder-shown)) {
   border-color: #22c55e;
   background: #f0fdf4;
@@ -167,60 +167,44 @@
   color: #16a34a;
 }
 
-.form-submit {
+/* 复选框 */
+.agree-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #475569;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.agree-field input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* 复选框选中时，提交按钮高亮可用 */
+.demo-form:has(input[type="checkbox"]:checked) .demo-submit {
+  background: #3b82f6;
+  opacity: 1;
+  cursor: pointer;
+}
+
+.demo-submit {
   padding: 10px;
   border: none;
   border-radius: 8px;
-  background: #3b82f6;
+  background: #94a3b8;
   color: #fff;
   font-size: 0.9rem;
   font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
-
-.form-submit:hover {
-  opacity: 0.9;
-}
-
-.form-submit:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-/* ===== Demo 2 end ===== */
-
-/* ===== Demo 3: 前序兄弟元素 ===== */
-.has-siblings {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  transition: all 0.2s;
 }
 
-.has-siblings li {
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  transition: all 0.25s ease;
-  font-size: 0.9rem;
-  color: #334155;
-  cursor: default;
-}
-
-/* 核心: hover 到某个 li 时，它前面的兄弟变淡 */
-.has-siblings li:has(~ li:hover) {
-  opacity: 0.5;
-  background: #f1f5f9;
-}
-
-/* 被 hover 的 li 本身高亮 */
-.has-siblings li:hover {
-  background: #dbeafe;
-  border-color: #3b82f6;
-  color: #1e40af;
-  transform: translateX(4px);
+.demo-submit:hover:not(:disabled) {
+  opacity: 0.9;
 }
 /* ===== Demo 3 end ===== */

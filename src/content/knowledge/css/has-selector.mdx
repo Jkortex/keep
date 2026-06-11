@@ -1,7 +1,7 @@
 ---
 title: CSS :has() 选择器
 category: CSS 示例
-description: 理解 :has() 的原理、解决问题与核心优势，含卡片 hover、表单验证、前序兄弟元素三个实战案例
+description: :has() 是 CSS 的关系型伪类选择器，可基于子元素选择父元素、基于后续兄弟选择前序兄弟，打破 CSS 单向选择限制。
 tags: [CSS, 选择器, 布局, 交互, 表单]
 order: 2
 created: 2025-06-24
@@ -10,343 +10,136 @@ created: 2025-06-24
 import CodeDemo from '../../../components/CodeDemo.astro';
 import './has-selector.css';
 
-## 理论
+## 概述
 
-`:has()` 是一个**关系型伪类（relational pseudo-class）**。它根据元素 **包含什么** 来选择该元素本身。
+`:has()` 是一个**关系型伪类（relational pseudo-class）**，它根据元素 **包含什么** 来选择该元素本身。它打破了 CSS 传统的单向选择限制：
 
-`section:has(img)` — 会选择所有包含 `<img>` 的 `<section>`。
+- **子 → 父**：`parent:has(child)` — 根据后代元素选择祖先
+- **后 → 前**：`prev:has(~ next)` — 根据后续兄弟选择前序兄弟
 
-选择器的"流向"打破了传统 CSS 的单向限制：
+> W3C Selectors Level 4 规范描述："关系型伪类 `:has()` 是一个函数型伪类，接受一个选择器列表作为参数。如果其中任意一个选择器相对于该元素的 `:scope` 至少匹配一个元素，则代表该元素。"
 
-- `parent:has(child)` — 子元素向上影响父级（CSS 首次实现向上选择）
-- `prev:has(~ next)` — 后续兄弟向前影响前序（实现前序兄弟选择器）
+### 解决了什么问题
 
-### 语法
+| 限制 | 说明 | 过去需要 |
+|------|------|---------|
+| 只能向下选 | 父→子可以，子→父不行 | JavaScript `closest()` 或 class 切换 |
+| 只能向后选 | `~` 和 `+` 选后续兄弟，没法向前 | JS 遍历 DOM 加类 |
 
-`:has()` 的参数可以是任意选择器：标签、类、伪类、组合器，**支持多个条件**（或逻辑）和 **嵌套**。
+### 优势
 
----
-
-## 解决了什么问题
-
-在 `:has()` 出现之前，CSS 存在两个单向限制：
-
-| 限制       | 说明                            | 过去需要                             |
-| ---------- | ------------------------------- | ------------------------------------ |
-| 只能向下选 | 父 → 子可以，子 → 父不行        | JavaScript `closest()` 或 class 切换 |
-| 只能向后选 | `~` 和 `+` 选后续兄弟，没法向前 | JS 遍历 DOM 加类                     |
-
-`:has()` 打破了这两个限制。
+| 优势 | 说明 |
+|------|------|
+| **零 JS** | 纯 CSS 解决方案，无需事件监听 |
+| **响应式** | 状态变化自动响应（hover、focus、invalid 等） |
+| **干净标记** | HTML 无需额外类或 data 属性 |
+| **可组合** | 可与 `:focus`、`:valid`、`:checked`、`~`、`+`、`>` 等任意组合 |
 
 ---
 
-## 优势
+## 案例一：父选择器（基础）
 
-| 优势         | 说明                                                                 |
-| ------------ | -------------------------------------------------------------------- |
-| **零 JS**    | 纯 CSS 解决方案，无需事件监听                                        |
-| **响应式**   | 状态变化自动响应（hover、focus、invalid 等）                         |
-| **干净标记** | HTML 无需额外类或 data 属性                                          |
-| **高性能**   | 浏览器原生引擎处理，优于 JS 遍历操作                                 |
-| **可组合**   | 可与 `:focus`、`:invalid`、`:placeholder-shown`、`~`、`>` 等任意组合 |
-
----
-
-## 案例一：卡片 Hover 联动（对比模式）
-
-**场景**：卡片内有一个按钮，hover 按钮时希望整个卡片高亮。
-
-**左侧** 是常规卡片，hover 按钮只影响按钮本身。**右侧** 使用 `:has()`，hover 按钮会联动整张卡片。
+最常见的场景：根据子元素的有无来设置父元素样式。以下卡片有的带标题（`figcaption`），有的不带，`:has()` 自动区分。
 
 <CodeDemo
   files={[
     {
       name: 'index.html',
-      code: `<div class="has-compare">
-  <div class="card-plain">
-    <span class="card-badge">普通卡片</span>
-    <h3>不使用 :has()</h3>
-    <p>hover 按钮时，卡片无变化</p>
-    <button class="demo-btn">Hover 我</button>
-  </div>
-  <div class="card-has">
-    <span class="card-badge card-badge--has">:has() 卡片</span>
-    <h3>使用 :has()</h3>
-    <p>hover 按钮，整张卡片高亮</p>
-    <button class="demo-btn">Hover 我</button>
-  </div>
+      code: `<div class="card-container">
+  <figure class="cd-card">
+    <img src="https://picsum.photos/300/180?random=1" alt="thumbnail" />
+  </figure>
+  <figure class="cd-card">
+    <img src="https://picsum.photos/300/180?random=2" alt="thumbnail" />
+    <figcaption>Modern CSS: :has()</figcaption>
+  </figure>
+  <figure class="cd-card">
+    <img src="https://picsum.photos/300/180?random=3" alt="thumbnail" />
+    <figcaption>CSS Parent Selector</figcaption>
+  </figure>
 </div>`,
     },
     {
       name: 'style.css',
-      code: `.has-compare {
-  display: grid;
-  gap: 20px;
-  grid-template-columns: 1fr 1fr;
-  width: 100%;
-}
-
-.card-plain,
-.card-has {
-  background: #fff;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 1.5rem;
-  transition: all 0.25s ease;
+      code: `.cd-card {
   display: flex;
+  flex-direction: row;
+  border-radius: 10px;
+  max-width: 280px;
+  background: #f5f5f5;
+  overflow: hidden;
+}
+
+.cd-card img {
+  width: 120px;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.cd-card:has(figcaption) {
   flex-direction: column;
-  gap: 8px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
-.card-badge {
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: #f1f5f9;
-  color: #64748b;
-  align-self: flex-start;
-}
-
-.card-badge--has {
-  background: #dbeafe;
-  color: #2563eb;
-}
-
-.card-plain h3,
-.card-has h3 {
-  margin: 4px 0 0;
-  font-size: 1rem;
-  color: #1e293b;
-}
-
-.card-plain p,
-.card-has p {
-  margin: 0;
-  font-size: 0.85rem;
-  color: #64748b;
-  line-height: 1.5;
-}
-
-.demo-btn {
-  margin-top: auto;
-  align-self: flex-start;
-  padding: 8px 20px;
-  border: none;
-  border-radius: 8px;
-  background: #e2e8f0;
-  color: #475569;
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-/* :has() 核心规则 */
-.card-has:has(.demo-btn:hover) {
-  border-color: #3b82f6;
-  background: #f8faff;
-  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.25);
-  transform: translateY(-2px);
-}
-
-.card-has:has(.demo-btn:hover) .demo-btn {
-  background: #3b82f6;
-  color: #fff;
-}
-
-.card-plain .demo-btn:hover {
-  background: #cbd5e1;
+.cd-card:has(figcaption) img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
 }`,
     },
   ]}
 >
-  <div class="has-compare">
-    <div class="card-plain">
-      <span class="card-badge">普通卡片</span>
-      <h3>不使用 :has()</h3>
-      <p>hover 按钮时，卡片无变化</p>
-      <button class="demo-btn">Hover 我</button>
-    </div>
-    <div class="card-has">
-      <span class="card-badge card-badge--has">:has() 卡片</span>
-      <h3>使用 :has()</h3>
-      <p>hover 按钮，整张卡片高亮</p>
-      <button class="demo-btn">Hover 我</button>
-    </div>
+  <div class="card-container">
+    <figure class="cd-card">
+      <img src="https://picsum.photos/300/180?random=1" alt="thumbnail" />
+    </figure>
+    <figure class="cd-card">
+      <img src="https://picsum.photos/300/180?random=2" alt="thumbnail" />
+      <figcaption>Modern CSS: :has()</figcaption>
+    </figure>
+    <figure class="cd-card">
+      <img src="https://picsum.photos/300/180?random=3" alt="thumbnail" />
+      <figcaption>CSS Parent Selector</figcaption>
+    </figure>
   </div>
 </CodeDemo>
 
-关键 CSS 只有一行：
-
-`card-has:has(.demo-btn:hover)` — hover 按钮时卡片加边框、阴影、上移。
-
-换成 JS 实现需要：querySelectorAll → addEventListener → closest → class 切换。`:has()` 一行 CSS 完成。
+没有 `:has()` 时，需要给带标题的卡片额外添加一个类名（如 `.card--has-title`），通过 JS 或后端控制。`:has()` 让 CSS 自己检测内容结构，自动应用样式——像 `if` 条件一样智能。
 
 ---
 
-## 案例二：表单验证样式（分步构建）
+## 案例二：前序兄弟选择器
 
-**场景**：表单字段根据输入状态自动改变样式 — 聚焦高亮、验证通过／失败。
-
-### Step 1：聚焦高亮
-
-当 input 获得焦点时，整个字段区域高亮：
+这是 `:has()` 最革命性的能力——**选择前面的兄弟元素**。在过去，纯 CSS 无法做到。
 
 <CodeDemo
   files={[
     {
       name: 'index.html',
-      code: `<div class="has-form">
-    <div class="form-field">
-      <label>用户名</label>
-      <input type="text" placeholder="点击此处试试" />
-    </div>
-    <div class="form-field">
-      <label>邮箱</label>
-      <input type="email" placeholder="name@example.com" />
-    </div>
-  </div>`,
-    },
-    {
-      name: 'style.css',
-      code: `/* 聚焦时：蓝色边框 + 蓝色标签 */
-.form-field:has(input:focus) {
-  border-color: #3b82f6;
-  background: #f8faff;
-}
-.form-field:has(input:focus) label {
-  color: #2563eb;
-}`,
-    },
-  ]}
->
-  <div class="has-form">
-    <div class="form-field">
-      <label>用户名</label>
-      <input type="text" placeholder="点击此处试试" />
-    </div>
-    <div class="form-field">
-      <label>邮箱</label>
-      <input type="email" placeholder="name@example.com" />
-    </div>
-  </div>
-</CodeDemo>
-
-### Step 2：加入验证状态
-
-加入 `:invalid`、`:valid` 和 `:placeholder-shown` 的组合，区分"未输入"和"输入无效"：
-
-<CodeDemo
-  files={[
-    {
-      name: 'index.html',
-      code: `<form class="has-form" onsubmit="return false">
-    <div class="form-field">
-      <label>邮箱</label>
-      <input type="email" placeholder="输入邮箱试试" required />
-      <span class="field-error">请输入有效的邮箱地址</span>
-    </div>
-    <div class="form-field">
-      <label>密码（至少 6 位）</label>
-      <input type="text" pattern=".{6,}" placeholder="输入密码试试" required />
-      <span class="field-error">密码不能少于 6 位</span>
-    </div>
-    <button class="form-submit" type="submit" disabled>提交（演示）</button>
-  </form>`,
-    },
-    {
-      name: 'style.css',
-      code: `/* 无效输入 — 红框 + 红标签 */
-.form-field:has(input:invalid:not(:placeholder-shown)) {
-  border-color: #ef4444;
-  background: #fef2f2;
-}
-.form-field:has(input:invalid:not(:placeholder-shown))
-  .field-error { display: block; }
-
-/* 有效输入 — 绿框 */
-.form-field:has(input:valid:not(:placeholder-shown)) {
-  border-color: #22c55e;
-  background: #f0fdf4;
-}`,
-    },
-  ]}
->
-
-  <form class="has-form" onsubmit="return false">
-    <div class="form-field">
-      <label>邮箱</label>
-      <input type="email" placeholder="输入邮箱试试" required />
-      <span class="field-error">请输入有效的邮箱地址</span>
-    </div>
-    <div class="form-field">
-      <label>密码（至少 6 位）</label>
-      <input type="text" pattern=".{6,}" placeholder="输入密码试试" required />
-      <span class="field-error">密码不能少于 6 位</span>
-    </div>
-    <button class="form-submit" type="submit" disabled>提交（演示）</button>
-  </form>
-</CodeDemo>
-
-**试试**：在预览中点击输入框聚焦 → 输入无效值 → 再输入有效值，观察边框和标签颜色变化。
-
-整个表单验证逻辑完全由 CSS 驱动：
-
-- `:has(input:focus)` — 聚焦高亮
-- `:has(input:invalid:not(:placeholder-shown))` — 输入后无效
-- `:has(input:valid:not(:placeholder-shown))` — 输入后有效
-
----
-
-## 案例三：前序兄弟元素
-
-**场景**：列表中 hover 某一项时，它前面的项自动淡出。
-
-<CodeDemo
-  files={[
-    {
-      name: 'index.html',
-      code: `<ul class="has-siblings">
-  <li>第一项</li>
-  <li>第二项</li>
-  <li>第三项</li>
-  <li>第四项</li>
-  <li>第五项</li>
+      code: `<ul class="sibling-list">
+  <li>HTML</li>
+  <li>CSS</li>
+  <li>JavaScript</li>
+  <li>React</li>
+  <li>Vue</li>
 </ul>`,
     },
     {
       name: 'style.css',
-      code: `.has-siblings {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.has-siblings li {
-  padding: 12px 16px;
-  border-radius: 8px;
+      code: `.sibling-list li {
+  padding: 10px 16px;
+  border-radius: 6px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   transition: all 0.25s ease;
-  font-size: 0.9rem;
-  color: #334155;
-  cursor: default;
 }
 
-/* 核心: hover 到某个 li 时，它前面的兄弟变淡 */
-.has-siblings li:has(~ li:hover) {
-  opacity: 0.5;
+.sibling-list li:has(~ li:hover) {
+  opacity: 0.4;
   background: #f1f5f9;
 }
 
-/* 被 hover 的 li 本身高亮 */
-.has-siblings li:hover {
+.sibling-list li:hover {
   background: #dbeafe;
   border-color: #3b82f6;
   color: #1e40af;
@@ -355,32 +148,153 @@ import './has-selector.css';
     },
   ]}
 >
-  <ul class="has-siblings">
-    <li>第一项</li>
-    <li>第二项</li>
-    <li>第三项</li>
-    <li>第四项</li>
-    <li>第五项</li>
+  <ul class="sibling-list">
+    <li>HTML</li>
+    <li>CSS</li>
+    <li>JavaScript</li>
+    <li>React</li>
+    <li>Vue</li>
   </ul>
 </CodeDemo>
 
-核心 CSS：
+**原理**：`li:has(~ li:hover)` 检查当前 `li` 的后面是否有 hover 状态的兄弟。如果有，说明当前 `li` 是"前面的项"，于是变淡。
 
-`li:has(~ li:hover)` — 如果某个 `li` 后面有 hover 状态的兄弟，则它本身变淡。
+`~` 是通用兄弟组合器，`:has(~ li:hover)` 等价于"我后面有 hover 的 li 吗"。
 
-`~` 选择后续兄弟，`:has(~ li:hover)` 检查"我后面有 hover 的 li 吗" → 我就是前面的项。
+---
 
-**在 `:has()` 出现之前，纯 CSS 做不到这个效果。**
+## 案例三：表单状态联动
+
+`:has()` 可与表单伪类（`:focus`、`:valid`、`:invalid`、`:checked`）结合，实现纯 CSS 的表单交互——聚焦高亮、验证反馈、复选框联动按钮。
+
+<CodeDemo
+  files={[
+    {
+      name: 'index.html',
+      code: `<form class="demo-form">
+  <div class="form-field">
+    <label>邮箱</label>
+    <input type="email" placeholder="输入邮箱" required />
+    <span class="field-error">请输入有效的邮箱地址</span>
+  </div>
+  <div class="form-field">
+    <label>密码（至少 6 位）</label>
+    <input type="text" pattern=".{6,}" placeholder="输入密码" required />
+    <span class="field-error">密码不能少于 6 位</span>
+  </div>
+  <label class="agree-field">
+    <input type="checkbox" />
+    <span>我已阅读并同意用户协议</span>
+  </label>
+  <button class="demo-submit" type="submit" disabled>创建账号</button>
+</form>`,
+    },
+    {
+      name: 'style.css',
+      code: `.form-field:has(input:focus) {
+  border-color: #3b82f6;
+  background: #f8faff;
+}
+
+.form-field:has(input:invalid:not(:placeholder-shown)) {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+
+.form-field:has(input:invalid:not(:placeholder-shown))
+  .field-error { display: block; }
+
+.form-field:has(input:valid:not(:placeholder-shown)) {
+  border-color: #22c55e;
+  background: #f0fdf4;
+}
+
+.demo-form:has(input[type="checkbox"]:checked)
+  .demo-submit {
+  background: #3b82f6;
+  opacity: 1;
+  cursor: pointer;
+}`,
+    },
+  ]}
+>
+  <form class="demo-form" onsubmit="return false">
+    <div class="form-field">
+      <label>邮箱</label>
+      <input type="email" placeholder="输入邮箱" required />
+      <span class="field-error">请输入有效的邮箱地址</span>
+    </div>
+    <div class="form-field">
+      <label>密码（至少 6 位）</label>
+      <input type="text" pattern=".{6,}" placeholder="输入密码" required />
+      <span class="field-error">密码不能少于 6 位</span>
+    </div>
+    <label class="agree-field">
+      <input type="checkbox" />
+      <span>我已阅读并同意用户协议</span>
+    </label>
+    <button class="demo-submit" type="submit" disabled>创建账号</button>
+  </form>
+</CodeDemo>
+
+**试试**：在预览中点击输入框聚焦 → 输入无效值 → 勾选协议，观察 UI 的自动响应。整个交互逻辑完全由 CSS 驱动。
+
+---
+
+## 高级用法
+
+### 模拟 `:only-of-selector`
+
+与 `:not()` 组合，匹配一组兄弟中唯一匹配某选择器的元素。以下选择器仅在 `.divider` 是唯一匹配该选择器的兄弟元素时生效：
+
+` .divider:not(:has(~ .divider)):not(.divider ~ *) { /* styles */ } `
+
+### 选择前第 n 个兄弟
+
+与相邻兄弟组合器 `+` 结合，选择指定位置的前序兄弟：
+
+` .box:has(+ .circle) { } ` — 选择 `.circle` 的前一个兄弟
+
+` .box:has(+ * + .circle) { } ` — 选择 `.circle` 的前第二个兄弟
+
+### 数量查询
+
+根据子元素数量设置父元素样式：
+
+` ul:has(> :nth-child(5)) { } ` — 至少包含 5 项
+
+` ul:has(> :nth-child(3):last-child) { } ` — 正好 3 项
+
+` ul:has(> :nth-child(7)):has(> :nth-child(-n+9):last-child) { } ` — 7~9 项
+
+### 与 `:is()` / `:where()` 结合
+
+`:has()` 是**严格选择器**——参数中有无效选择器会使整条规则失效。用 `:is()` 或 `:where()` 包裹可变为宽松匹配：
+
+` article:has(:where(h2, ul, ::-invalid)) { } ` — 宽松匹配，无效伪类被忽略
+
+---
+
+## 浏览器支持
+
+| Chrome | Safari | Firefox | Edge |
+|--------|--------|---------|------|
+| 105+ | 15.4+ | 121+ | 105+ |
 
 ---
 
 ## 总结
 
-| 场景         | `:has()` 用法                       | 替代方案             |
-| ------------ | ----------------------------------- | -------------------- |
-| 父级样式驱动 | `parent:has(child:hover)`           | JS closest() + class |
-| 表单验证反馈 | `field:has(input:invalid)`          | JS addEventListener  |
-| 前序兄弟选择 | `li:has(~ li:hover)`                | 纯 CSS 无法实现      |
-| 容器内容检测 | `section:has(img)` vs `:has(video)` | JS DOM 遍历          |
+| 场景 | :has() 用法 | 替代方案 |
+|------|------------|---------|
+| 父级内容驱动样式 | `parent:has(child)` | JS `closest()` + class |
+| 前序兄弟选择 | `li:has(~ li:hover)` | 纯 CSS 无法实现 |
+| 表单验证反馈 | `field:has(input:invalid)` | JS 事件监听 |
+| 复选框联动按钮 | `form:has(:checked) button` | JS 事件监听 |
+| 数量查询 | `:nth-child(n):last-child` | JS 计算长度 |
 
-`:has()` 已获得所有现代浏览器支持（Chrome 105+ / Safari 15.4+ / Firefox 121+）。
+## 参考资源
+
+- [W3C Selectors Level 4 — :has()](https://drafts.csswg.org/selectors-4/#relational)
+- [MDN: :has()](https://developer.mozilla.org/en-US/docs/Web/CSS/:has)
+- [Can I Use :has()](https://caniuse.com/css-has)
