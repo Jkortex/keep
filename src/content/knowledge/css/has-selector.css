@@ -208,3 +208,128 @@
   opacity: 0.9;
 }
 /* ===== Demo 3 end ===== */
+
+/* ===== Demo 4: 选择前一个兄弟 ===== */
+.sibling-demo {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sq-box {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #e2e8f0;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: all 0.3s ease;
+  cursor: default;
+}
+
+.sq-circle {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #3b82f6;
+  color: #fff;
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+/* 核心：hover 圆圈时，它前面的方块高亮 */
+.sq-box:has(+ .sq-circle:hover) {
+  background: #2563eb;
+  color: #fff;
+  transform: scale(1.15);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+}
+
+/* 被 hover 的圆圈放大 */
+.sq-circle:hover {
+  transform: scale(1.15);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+/* 选择前第二个兄弟 */
+.sq-box:has(+ * + .sq-circle:hover) {
+  background: #7c3aed;
+  color: #fff;
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+}
+/* ===== Demo 4 end ===== */
+
+/* ===== Demo 5: 数量查询 ===== */
+.qty-demo {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 16px;
+}
+
+.qty-list {
+  min-width: 120px;
+  flex: 1;
+  max-width: 220px;
+  border: 3px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
+  list-style: none;
+  margin: 0;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.qty-list li {
+  padding: 6px 8px;
+  font-size: 0.85rem;
+  color: #475569;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.qty-list li:last-child {
+  border-bottom: none;
+}
+
+.qty-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 4px 8px;
+  display: block;
+}
+
+/* 至少包含 5 项 */
+.qty-list:has(> :nth-child(5)) {
+  border-color: #3b82f6;
+  background: #f8faff;
+}
+
+.qty-list:has(> :nth-child(5)) .qty-label {
+  color: #2563eb;
+}
+
+/* 至少包含 8 项 */
+.qty-list:has(> :nth-child(8)) {
+  border-color: #8b5cf6;
+  background: #f5f3ff;
+}
+
+.qty-list:has(> :nth-child(8)) .qty-label {
+  color: #7c3aed;
+}
+/* ===== Demo 5 end ===== */

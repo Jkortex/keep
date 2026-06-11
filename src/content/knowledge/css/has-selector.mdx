@@ -243,35 +243,163 @@ import './has-selector.css';
 
 ## 高级用法
 
-### 模拟 `:only-of-selector`
-
-与 `:not()` 组合，匹配一组兄弟中唯一匹配某选择器的元素。以下选择器仅在 `.divider` 是唯一匹配该选择器的兄弟元素时生效：
-
-` .divider:not(:has(~ .divider)):not(.divider ~ *) { /* styles */ } `
-
 ### 选择前第 n 个兄弟
 
-与相邻兄弟组合器 `+` 结合，选择指定位置的前序兄弟：
+与相邻兄弟组合器 `+` 结合，可以选中指定位置的前序兄弟元素。hover 蓝色圆圈试试：
 
-` .box:has(+ .circle) { } ` — 选择 `.circle` 的前一个兄弟
+<CodeDemo
+  files={[
+    {
+      name: 'index.html',
+      code: `<div class="sibling-demo">
+  <div class="sq-box">1</div>
+  <div class="sq-box">2</div>
+  <div class="sq-box">3</div>
+  <div class="sq-circle">•</div>
+  <div class="sq-box">5</div>
+  <div class="sq-box">6</div>
+</div>`,
+    },
+    {
+      name: 'style.css',
+      code: `/* hover 圆圈时，它前面的方块变蓝色 */
+.sq-box:has(+ .sq-circle:hover) {
+  background: #2563eb;
+  color: #fff;
+  transform: scale(1.15);
+}
 
-` .box:has(+ * + .circle) { } ` — 选择 `.circle` 的前第二个兄弟
+/* 选择前第二个兄弟（紫色） */
+.sq-box:has(+ * + .sq-circle:hover) {
+  background: #7c3aed;
+  color: #fff;
+  transform: scale(1.1);
+}`,
+    },
+  ]}
+>
+  <div class="sibling-demo">
+    <div class="sq-box">1</div>
+    <div class="sq-box">2</div>
+    <div class="sq-box">3</div>
+    <div class="sq-circle">•</div>
+    <div class="sq-box">5</div>
+    <div class="sq-box">6</div>
+  </div>
+</CodeDemo>
+
+` .box:has(+ .circle) {} ` — 选择 `.circle` **前一个**兄弟（蓝色高亮）
+
+` .box:has(+ * + .circle) {} ` — 选择 `.circle` **前第二个**兄弟（紫色高亮）
+
+`*` 是通配符，代表任意一个元素。可以用具体类名替代：` .box:has(+ .box + .circle) {} `
+
+---
 
 ### 数量查询
 
-根据子元素数量设置父元素样式：
+根据子元素数量动态设置父元素样式——纯 CSS 的响应式内容感知：
 
-` ul:has(> :nth-child(5)) { } ` — 至少包含 5 项
+<CodeDemo
+  files={[
+    {
+      name: 'index.html',
+      code: `<div class="qty-demo">
+  <ul class="qty-list">
+    <span class="qty-label">2 项</span>
+    <li>Alpha</li>
+    <li>Beta</li>
+  </ul>
+  <ul class="qty-list">
+    <span class="qty-label">5 项</span>
+    <li>Alpha</li>
+    <li>Beta</li>
+    <li>Gamma</li>
+    <li>Delta</li>
+    <li>Epsilon</li>
+  </ul>
+  <ul class="qty-list">
+    <span class="qty-label">8 项</span>
+    <li>Alpha</li>
+    <li>Beta</li>
+    <li>Gamma</li>
+    <li>Delta</li>
+    <li>Epsilon</li>
+    <li>Zeta</li>
+    <li>Eta</li>
+    <li>Theta</li>
+  </ul>
+</div>`,
+    },
+    {
+      name: 'style.css',
+      code: `/* 默认样式 */
+.qty-list {
+  border: 3px solid #e2e8f0;
+  border-radius: 8px;
+}
 
-` ul:has(> :nth-child(3):last-child) { } ` — 正好 3 项
+/* 至少 5 项 → 蓝色边框 */
+.qty-list:has(> :nth-child(5)) {
+  border-color: #3b82f6;
+  background: #f8faff;
+}
 
-` ul:has(> :nth-child(7)):has(> :nth-child(-n+9):last-child) { } ` — 7~9 项
+/* 至少 8 项 → 紫色边框 */
+.qty-list:has(> :nth-child(8)) {
+  border-color: #8b5cf6;
+  background: #f5f3ff;
+}`,
+    },
+  ]}
+>
+  <div class="qty-demo">
+    <ul class="qty-list">
+      <span class="qty-label">2 项</span>
+      <li>Alpha</li>
+      <li>Beta</li>
+    </ul>
+    <ul class="qty-list">
+      <span class="qty-label">5 项</span>
+      <li>Alpha</li>
+      <li>Beta</li>
+      <li>Gamma</li>
+      <li>Delta</li>
+      <li>Epsilon</li>
+    </ul>
+    <ul class="qty-list">
+      <span class="qty-label">8 项</span>
+      <li>Alpha</li>
+      <li>Beta</li>
+      <li>Gamma</li>
+      <li>Delta</li>
+      <li>Epsilon</li>
+      <li>Zeta</li>
+      <li>Eta</li>
+      <li>Theta</li>
+    </ul>
+  </div>
+</CodeDemo>
+
+关键选择器解析：
+
+- `ul:has(> :nth-child(5)) {}` — 至少包含 5 项
+- `ul:has(> :nth-child(3):last-child) {}` — 正好 3 项
+- `ul:has(> :nth-child(7)):has(> :nth-child(-n+9):last-child) {}` — 7~9 项
+
+---
+
+### 模拟 `:only-of-selector`
+
+与 `:not()` 组合，匹配一组兄弟中唯一匹配某选择器的元素：
+
+` .divider:not(:has(~ .divider)):not(.divider ~ *) { /* 仅当 .divider 唯一时生效 */ } `
 
 ### 与 `:is()` / `:where()` 结合
 
 `:has()` 是**严格选择器**——参数中有无效选择器会使整条规则失效。用 `:is()` 或 `:where()` 包裹可变为宽松匹配：
 
-` article:has(:where(h2, ul, ::-invalid)) { } ` — 宽松匹配，无效伪类被忽略
+` article:has(:where(h2, ul, ::-invalid)) {} ` — 无效伪类被忽略，其余仍有效
 
 ---
 
