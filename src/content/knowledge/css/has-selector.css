@@ -333,3 +333,117 @@
   color: #7c3aed;
 }
 /* ===== Demo 5 end ===== */
+
+/* ===== Demo 6: 模拟 :only-of-selector ===== */
+.only-demo {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 16px;
+}
+
+.only-group {
+  display: flex;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fafbfc;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 260px;
+}
+
+.only-item {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #e2e8f0;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.8rem;
+  transition: all 0.3s ease;
+}
+
+/* 核心：仅当 .special 是唯一匹配的兄弟时生效 */
+.only-item.special:not(:has(~ .special)):not(.special ~ *) {
+  background: #3b82f6;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+  transform: scale(1.1);
+}
+
+.only-label {
+  font-size: 0.75rem;
+  color: #64748b;
+  width: 100%;
+  text-align: center;
+  margin-top: 8px;
+}
+/* ===== Demo 6 end ===== */
+
+/* ===== Demo 7: :is() vs :where() 特异性对比 ===== */
+.spec-demo {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 16px;
+}
+
+.spec-card {
+  flex: 1;
+  min-width: 200px;
+  max-width: 260px;
+  border-radius: 10px;
+  border: 2px solid #e2e8f0;
+  padding: 20px;
+  text-align: center;
+  transition: border-color 0.3s;
+}
+
+.spec-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #64748b;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.spec-text {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin: 0;
+  color: #94a3b8;
+  transition: color 0.3s;
+}
+
+/* :is() 继承参数中最高权重 → 含 ID，权重高 */
+.spec-card:has(:is(.any-class, #spec-is)) .spec-text {
+  color: #3b82f6;
+  font-weight: 700;
+}
+
+.spec-card:has(:is(.any-class, #spec-is)) {
+  border-color: #3b82f6;
+}
+
+/* :where() 权重始终为 0 */
+.spec-card:has(:where(.any-class, #spec-where)) .spec-text {
+  color: #8b5cf6;
+  font-weight: 700;
+}
+
+.spec-card:has(:where(.any-class, #spec-where)) {
+  border-color: #8b5cf6;
+}
+/* ===== Demo 7 end ===== */

@@ -391,15 +391,128 @@ import './has-selector.css';
 
 ### 模拟 `:only-of-selector`
 
-与 `:not()` 组合，匹配一组兄弟中唯一匹配某选择器的元素：
+与 `:not()` 组合，可以模拟 `:only-of-selector` 效果——仅当某选择器在兄弟中**唯一匹配**时才生效：
 
-` .divider:not(:has(~ .divider)):not(.divider ~ *) { /* 仅当 .divider 唯一时生效 */ } `
+<CodeDemo
+  files={[
+    {
+      name: 'index.html',
+      code: `<div class="only-demo">
+  <div class="only-group">
+    <div class="only-item">A</div>
+    <div class="only-item special">B</div>
+    <div class="only-item">C</div>
+    <div class="only-item">D</div>
+    <span class="only-label">唯一 .special → 高亮</span>
+  </div>
+  <div class="only-group">
+    <div class="only-item special">E</div>
+    <div class="only-item">F</div>
+    <div class="only-item special">G</div>
+    <div class="only-item">H</div>
+    <span class="only-label">两个 .special → 都不高亮</span>
+  </div>
+</div>`,
+    },
+    {
+      name: 'style.css',
+      code: `/* 仅当 .special 是兄弟中唯一匹配时生效 */
+.special:not(:has(~ .special))
+  :not(.special ~ *) {
+  background: #3b82f6;
+  color: #fff;
+  transform: scale(1.1);
+}`,
+    },
+  ]}
+>
+  <div class="only-demo">
+    <div class="only-group">
+      <div class="only-item">A</div>
+      <div class="only-item special">B</div>
+      <div class="only-item">C</div>
+      <div class="only-item">D</div>
+      <span class="only-label">唯一 .special → 高亮</span>
+    </div>
+    <div class="only-group">
+      <div class="only-item special">E</div>
+      <div class="only-item">F</div>
+      <div class="only-item special">G</div>
+      <div class="only-item">H</div>
+      <span class="only-label">两个 .special → 都不高亮</span>
+    </div>
+  </div>
+</CodeDemo>
+
+选择器解析：
+
+- `.special:not(:has(~ .special))` — 后面没有其他 `.special` 兄弟（即最后一个）
+- `.special:not(.special ~ *)` — 前面没有其他 `.special` 兄弟（即第一个）
+- 两个条件同时满足 → 既是第一个又是最后一个 → **唯一**
+
+---
 
 ### 与 `:is()` / `:where()` 结合
 
-`:has()` 是**严格选择器**——参数中有无效选择器会使整条规则失效。用 `:is()` 或 `:where()` 包裹可变为宽松匹配：
+`:has()` 是**严格选择器**——参数中的无效选择器会使整条规则失效。` :is() ` 和 ` :where() ` 是宽松的，包裹后可让无效选择器被忽略。此外，`:is()` **继承参数中最高权重**，而 `:where()` **权重始终为 0**：
 
-` article:has(:where(h2, ul, ::-invalid)) {} ` — 无效伪类被忽略，其余仍有效
+<CodeDemo
+  files={[
+    {
+      name: 'index.html',
+      code: `<div class="spec-demo">
+  <div class="spec-card" id="spec-is">
+    <span class="spec-label">:is()</span>
+    <p class="spec-text">使用 :is(.any-class, #spec-is)<br/>继承 ID 权重 → 蓝色</p>
+  </div>
+  <div class="spec-card" id="spec-where">
+    <span class="spec-label">:where()</span>
+    <p class="spec-text">使用 :where(.any-class, #spec-where)<br/>权重降为 0 → 紫色</p>
+  </div>
+</div>`,
+    },
+    {
+      name: 'style.css',
+      code: `/* :is() 继承参数中最高权重（#spec-is 的 ID 权重） */
+.spec-card:has(:is(.any-class, #spec-is)) {
+  border-color: #3b82f6;
+}
+.spec-card:has(:is(.any-class, #spec-is))
+  .spec-text {
+  color: #3b82f6;
+  font-weight: 700;
+}
+
+/* :where() 权重始终为 0 */
+.spec-card:has(:where(.any-class, #spec-where)) {
+  border-color: #8b5cf6;
+}
+.spec-card:has(:where(.any-class, #spec-where))
+  .spec-text {
+  color: #8b5cf6;
+  font-weight: 700;
+}`,
+    },
+  ]}
+>
+  <div class="spec-demo">
+    <div class="spec-card" id="spec-is">
+      <span class="spec-label">:is()</span>
+      <p class="spec-text">使用 :is(.any-class, #spec-is)<br/>继承 ID 权重 → 蓝色</p>
+    </div>
+    <div class="spec-card" id="spec-where">
+      <span class="spec-label">:where()</span>
+      <p class="spec-text">使用 :where(.any-class, #spec-where)<br/>权重降为 0 → 紫色</p>
+    </div>
+  </div>
+</CodeDemo>
+
+关键区别：
+
+- `:has(:is(.class, #id))` — `#id` 使整个选择器获得 ID 权重 `(1,0,0)`
+- `:has(:where(.class, #id))` — `:where()` 将参数权重归零，选择器权重为 `(0,0,0)`
+
+这也意味着：如果参数中包含**无效选择器**，`:has()` 自身会整条失效，而 `:has(:where(...))` 会忽略无效项继续工作。
 
 ---
 
