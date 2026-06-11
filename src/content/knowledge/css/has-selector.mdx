@@ -516,26 +516,52 @@ import './has-selector.css';
 
 ---
 
-## 浏览器支持
+## 总结：什么时候可以使用 :has()
 
-| Chrome | Safari | Firefox | Edge |
-|--------|--------|---------|------|
-| 105+ | 15.4+ | 121+ | 105+ |
+### 浏览器支持
 
----
+| Chrome | Safari | Firefox | Edge | 全球份额 |
+|--------|--------|---------|------|---------|
+| 105+ (2022.8) | 15.4+ (2022.3) | 121+ (2023.12) | 105+ (2022.8) | **~95%**+ |
 
-## 总结
+> 数据来源：[Can I Use :has()](https://caniuse.com/css-has) — 截至 2025 年中，全球支持率已超过 95%，在桌面端接近 98%。
+
+### 使用建议
+
+| 场景 | 推荐度 | 说明 |
+|------|--------|------|
+| **渐进增强** | ✅ 强烈推荐 | 用 `:has()` 增强体验，降级到基础样式仍可用 |
+| **内部工具 / 后台** | ✅ 放心用 | 用户浏览器版本可控 |
+| **C端产品（现代浏览器）** | ✅ 放心用 | 放弃 IE，`:has()` 覆盖绝大多数用户 |
+| **需要兼容旧浏览器** | ⚠️ 谨慎 | 配合 JS fallback，或仅用于非关键样式 |
+
+### 推荐策略
+
+**渐进增强**是最佳实践——先写基础样式，再用 `:has()` 叠加增强效果：
+
+> **基础样式（所有浏览器）：** `.card { ... }`
+>
+> **增强样式（支持 `:has()` 的浏览器）：** `@supports selector(:has(*)) { .card:has(figcaption) { ... } }`
+
+`@supports selector(:has(*))` 可以检测浏览器是否支持 `:has()`，在不支持的浏览器中优雅降级。
+
+### 各场景方案一览
 
 | 场景 | :has() 用法 | 替代方案 |
 |------|------------|---------|
 | 父级内容驱动样式 | `parent:has(child)` | JS `closest()` + class |
-| 前序兄弟选择 | `li:has(~ li:hover)` | 纯 CSS 无法实现 |
+| 前序兄弟选择 | `li:has(~ li:hover)` | 纯 CSS 无法实现（需 JS） |
 | 表单验证反馈 | `field:has(input:invalid)` | JS 事件监听 |
 | 复选框联动按钮 | `form:has(:checked) button` | JS 事件监听 |
-| 数量查询 | `:nth-child(n):last-child` | JS 计算长度 |
+| 数量查询 | `:has(:nth-child(n):last-child)` | JS 计算长度 |
+
+### 一句话总结
+
+> **2025 年的今天，`:has()` 已经可以安全地用于生产环境。** 对于面向现代浏览器的项目，直接使用；对于需要兼容旧浏览器的项目，配合 `@supports` 做渐进增强即可。它是近二十年来 CSS 最具变革性的选择器，值得在每个项目中用起来。
 
 ## 参考资源
 
 - [W3C Selectors Level 4 — :has()](https://drafts.csswg.org/selectors-4/#relational)
 - [MDN: :has()](https://developer.mozilla.org/en-US/docs/Web/CSS/:has)
 - [Can I Use :has()](https://caniuse.com/css-has)
+- [CSS @supports selector()](https://developer.mozilla.org/en-US/docs/Web/CSS/@supports)
