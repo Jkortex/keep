@@ -461,13 +461,13 @@ import './has-selector.css';
     {
       name: 'index.html',
       code: `<div class="spec-demo">
-  <div class="spec-card" id="spec-is">
+  <div class="spec-card">
     <span class="spec-label">:is()</span>
-    <p class="spec-text">使用 :is(.any-class, #spec-is)<br/>继承 ID 权重 → 蓝色</p>
+    <p class="spec-text" id="spec-is">使用 :is(.any-class, #spec-is)<br/>继承 ID 权重 → 蓝色</p>
   </div>
-  <div class="spec-card" id="spec-where">
+  <div class="spec-card">
     <span class="spec-label">:where()</span>
-    <p class="spec-text">使用 :where(.any-class, #spec-where)<br/>权重降为 0 → 紫色</p>
+    <p class="spec-text" id="spec-where">使用 :where(.any-class, #spec-where)<br/>权重降为 0 → 紫色</p>
   </div>
 </div>`,
     },
@@ -496,13 +496,13 @@ import './has-selector.css';
   ]}
 >
   <div class="spec-demo">
-    <div class="spec-card" id="spec-is">
+    <div class="spec-card">
       <span class="spec-label">:is()</span>
-      <p class="spec-text">使用 :is(.any-class, #spec-is)<br/>继承 ID 权重 → 蓝色</p>
+      <p class="spec-text" id="spec-is">使用 :is(.any-class, #spec-is)<br/>继承 ID 权重 → 蓝色</p>
     </div>
-    <div class="spec-card" id="spec-where">
+    <div class="spec-card">
       <span class="spec-label">:where()</span>
-      <p class="spec-text">使用 :where(.any-class, #spec-where)<br/>权重降为 0 → 紫色</p>
+      <p class="spec-text" id="spec-where">使用 :where(.any-class, #spec-where)<br/>权重降为 0 → 紫色</p>
     </div>
   </div>
 </CodeDemo>
