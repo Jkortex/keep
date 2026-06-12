@@ -1,0 +1,184 @@
+/* ===== Demo 1: :is() 简化多选择器 ===== */
+.isw-card {
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 16px 20px;
+  max-width: 320px;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.isw-card h3 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+.isw-card p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.isw-card:is(:hover, :focus-within) {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+}
+
+.isw-card:is(:hover, :focus-within) :is(h3, p) {
+  color: #4338ca;
+}
+
+/* ===== Demo 2: 组件用 :where() 定义底座样式 ===== */
+.where-component {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+/* —— "组件"内部：用 :where() 包裹，特异性全部归零 —— */
+.where-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  outline: none;
+}
+
+/* 组件作者用 :where() 定义默认色 — 特异性 0 */
+.where-btn :where(.btn-icon) {
+  font-size: 1.2rem;
+  transition: color 0.2s;
+}
+
+.where-btn :where(.btn-label) {
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.where-btn:where(:hover, :focus-visible) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* —— 外部覆盖：普通类选择器即可取胜 —— */
+.outer-theme .where-btn {
+  background: #1e1b4b;
+}
+
+.outer-theme .btn-icon {
+  color: #a5b4fc;
+}
+
+.outer-theme .btn-label {
+  color: #e0e7ff;
+}
+
+.outer-theme .where-btn:where(:hover, :focus-visible) {
+  box-shadow: 0 4px 12px rgba(99,102,241,0.4);
+}
+
+/* 对比用的无 :where() 版本 */
+.nowhere-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  outline: none;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.nowhere-btn .btn-icon {
+  font-size: 1.2rem;
+  transition: color 0.2s;
+}
+
+.nowhere-btn .btn-label {
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.nowhere-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* 对比组的覆盖规则 */
+.nowhere-outer .nowhere-btn {
+  background: #1e1b4b;
+}
+
+.nowhere-outer .btn-icon {
+  color: #a5b4fc;
+}
+
+.nowhere-outer .btn-label {
+  color: #e0e7ff;
+}
+
+/* ===== Demo 3: 外部用 :is() 批量覆盖 ===== */
+.isw-theme-demo {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.isw-theme-demo .where-btn {
+  background: #f8fafc;
+}
+
+.isw-theme-demo .btn-label {
+  color: #0f172a;
+}
+
+.isw-theme-demo .btn-icon {
+  color: #64748b;
+}
+
+/* :is() 一条规则覆盖所有组件变体 */
+.dark-is :is(.where-btn, .where-badge, .where-tag) {
+  background: #1e1b4b;
+  color: #e0e7ff;
+}
+
+.dark-is :is(.where-btn, .where-badge, .where-tag) .btn-label {
+  color: #e0e7ff;
+}
+
+.dark-is :is(.where-btn, .where-badge, .where-tag) .btn-icon {
+  color: #a5b4fc;
+}
+
+/* 伪组件样式 */
+.where-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  background: #f1f5f9;
+  cursor: default;
+}
+
+.where-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  background: #f1f5f9;
+  cursor: default;
+}
