@@ -298,8 +298,6 @@ export function setupCommandPalette(runtime: HotkeyRuntime) {
     const items = filterPaletteItems(parsed.displayQuery, parsed.mode, parsed.categoryFilter);
     const label = getModeLabel(parsed.mode, parsed.categoryFilter);
 
-    shortcuts.style.display = raw.trim() === '' ? 'flex' : 'none';
-
     badge.className =
       'rounded-md px-2 py-0.5 text-xs font-medium ' +
       (parsed.mode === 'command'

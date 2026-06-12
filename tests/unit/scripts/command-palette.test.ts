@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
   parseQuery,
   normalize,
@@ -187,13 +187,13 @@ describe('filterPaletteItems', () => {
     it('filters pages by title match', () => {
       const result = filterPaletteItems('flexbox', 'all', null, pages, commands);
       expect(result).toHaveLength(1);
-      expect(result[0].title).toBe('CSS Flexbox Guide');
+      expect((result[0] as { title: string }).title).toBe('CSS Flexbox Guide');
     });
 
     it('filters by category name match', () => {
       const result = filterPaletteItems('MySQL', 'all', null, pages, commands);
       expect(result).toHaveLength(1);
-      expect(result[0].title).toBe('MySQL Indexing');
+      expect((result[0] as { title: string }).title).toBe('MySQL Indexing');
     });
 
     it('returns empty array when no match', () => {
@@ -211,13 +211,13 @@ describe('filterPaletteItems', () => {
     it('filters commands by title match', () => {
       const result = filterPaletteItems('主题', 'command', null, pages, commands);
       expect(result).toHaveLength(1);
-      expect(result[0].id).toBe('app.theme.toggle');
+      expect((result[0] as { id: string }).id).toBe('app.theme.toggle');
     });
 
     it('searches in id as well', () => {
       const result = filterPaletteItems('home', 'command', null, pages, commands);
       expect(result).toHaveLength(1);
-      expect(result[0].id).toBe('app.nav.home');
+      expect((result[0] as { id: string }).id).toBe('app.nav.home');
     });
   });
 
@@ -244,7 +244,7 @@ describe('filterPaletteItems', () => {
     it('filters symbols by language', () => {
       const result = filterPaletteItems('python', 'symbol', null, [], [], symbols);
       expect(result).toHaveLength(1);
-      expect(result[0].id).toBe('code-1');
+      expect((result[0] as { id: string }).id).toBe('code-1');
     });
 
     it('filters symbols by kind', () => {
@@ -268,7 +268,7 @@ describe('filterPaletteItems', () => {
     it('filters pages by category slug with text query', () => {
       const result = filterPaletteItems('flexbox', 'category', 'css', pages, commands);
       expect(result).toHaveLength(1);
-      expect(result[0].title).toBe('CSS Flexbox Guide');
+      expect((result[0] as { title: string }).title).toBe('CSS Flexbox Guide');
     });
 
     it('filters pages by category name', () => {

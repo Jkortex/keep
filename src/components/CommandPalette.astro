@@ -21,19 +21,19 @@ import Icon from './Icon.astro';
         autocomplete="off"
         spellcheck="false"
       />
-      <span id="palette-mode-badge" class="hidden rounded-md bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent dark:bg-brand-400/10 dark:text-brand-400"></span>
+      <span id="palette-mode-badge" class="shrink-0 hidden whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium"></span>
     </div>
 
-    <!-- Mode shortcuts (mobile-friendly) -->
-    <div id="palette-shortcuts" class="hidden gap-2 border-b border-border px-5 py-2.5">
+    <!-- Mode shortcuts -->
+    <div id="palette-shortcuts" class="flex gap-2 border-b border-border px-5 py-2.5">
       <button class="palette-mode-btn cursor-pointer rounded-md border border-border px-3 py-1 text-xs font-medium text-subtle transition-colors hover:border-accent hover:text-accent dark:hover:border-brand-400 dark:hover:text-brand-400" data-mode="command">
-        &gt; 命令
+        &gt; 命令 <kbd class="ml-1 rounded bg-border px-1 font-mono text-[10px]">g c</kbd>
       </button>
       <button class="palette-mode-btn cursor-pointer rounded-md border border-border px-3 py-1 text-xs font-medium text-subtle transition-colors hover:border-accent hover:text-accent dark:hover:border-brand-400 dark:hover:text-brand-400" data-mode="category">
-        @ 分类
+        @ 分类 <kbd class="ml-1 rounded bg-border px-1 font-mono text-[10px]">g a</kbd>
       </button>
       <button class="palette-mode-btn cursor-pointer rounded-md border border-border px-3 py-1 text-xs font-medium text-subtle transition-colors hover:border-accent hover:text-accent dark:hover:border-brand-400 dark:hover:text-brand-400" data-mode="symbol">
-        # 页内符号
+        # 页内符号 <kbd class="ml-1 rounded bg-border px-1 font-mono text-[10px]">g s</kbd>
       </button>
     </div>
 

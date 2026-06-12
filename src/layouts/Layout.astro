@@ -13,7 +13,7 @@ export interface Props extends Partial<PageMeta> {
   currentTitle?: string;
 }
 
-const { title = 'Keep', wide = false, currentTitle } = Astro.props as Props;
+const { title = 'Keep', wide = false, currentTitle, description } = Astro.props as Props;
 const siteTitle: string = title === 'Keep' ? 'Keep' : `${title} — Keep`;
 
 const allArticles = await getCollection('knowledge');
@@ -32,6 +32,11 @@ const palettePages = allArticles.map((a) => ({
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description ?? '个人知识库 — 软件工程原则、定律与实践'} />
+    <meta property="og:title" content={siteTitle} />
+    <meta property="og:description" content={description ?? '个人知识库 — 软件工程原则、定律与实践'} />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
     <title>{siteTitle}</title>
 
     <script is:inline>
@@ -99,7 +104,10 @@ const palettePages = allArticles.map((a) => ({
 
     <HotkeyHelp
       shortcuts={[
-        { keys: 'Ctrl+P', desc: '命令面板' },
+        { keys: 'Ctrl+P', desc: '命令面板 — 所有模式' },
+        { keys: 'g c', desc: '命令面板 — 命令模式' },
+        { keys: 'g a', desc: '命令面板 — 分类模式' },
+        { keys: 'g s', desc: '命令面板 — 页内符号' },
         { keys: 'g h', desc: '回到首页' },
         { keys: '/', desc: '搜索' },
         { keys: 't', desc: '切换主题' },

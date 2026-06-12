@@ -43,6 +43,24 @@ runtime.registerHandlers([
     },
   },
   {
+    commandId: 'app.palette.command',
+    run: () => {
+      if ((window as any).togglePalette) (window as any).togglePalette('> ');
+    },
+  },
+  {
+    commandId: 'app.palette.category',
+    run: () => {
+      if ((window as any).togglePalette) (window as any).togglePalette('@ ');
+    },
+  },
+  {
+    commandId: 'app.palette.symbol',
+    run: () => {
+      if ((window as any).togglePalette) (window as any).togglePalette('# ');
+    },
+  },
+  {
     commandId: 'app.help.toggle',
     run: () => toggleHelpPanel(runtime),
   },

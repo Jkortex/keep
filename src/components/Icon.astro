@@ -17,6 +17,7 @@ import {
   Menu,
   Plus,
   ChartColumnStacked,
+  Copy,
 } from '@lucide/astro';
 
 export interface Props {
@@ -37,7 +38,8 @@ export interface Props {
     | 'chart-column-stacked'
     | 'x'
     | 'menu'
-    | 'plus';
+    | 'plus'
+    | 'copy';
   class?: string;
   size?: number;
 }
@@ -62,6 +64,7 @@ const iconMap: Record<string, any> = {
   x: X,
   menu: Menu,
   plus: Plus,
+  copy: Copy,
 };
 
 const LucideIcon = iconMap[name];
